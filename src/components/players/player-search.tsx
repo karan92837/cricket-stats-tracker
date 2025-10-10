@@ -11,7 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Search, User, AlertCircle } from 'lucide-react';
-import { PlayerStatsDialog } from './player-stats-dialog';
+import { PlayerProfileDialog } from './player-profile-dialog';
 
 export function PlayerSearch() {
   const [searchQuery, setSearchQuery] = useState('');
@@ -83,53 +83,62 @@ export function PlayerSearch() {
             </Card>
           )}
 
-          {!isLoading && !error && players && players.length === 0 && (
-            <Card>
-              <CardContent className="flex items-center justify-center py-8">
-                <div className="flex flex-col items-center gap-2 text-center text-muted-foreground">
-                  <User className="h-8 w-8" />
-                  <p className="text-sm">No players found for "{debouncedQuery}"</p>
-                  <p className="text-xs">Try searching with a different name</p>
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          {!isLoading && !error && players && players.length > 0 && (
+          {!isLoading && !error && players && (
             <>
-              <div className="text-sm text-muted-foreground">
-                Found {players.length} player{players.length !== 1 ? 's' : ''}
-              </div>
-              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {players.map((player: any) => (
-                  <Card
-                    key={player.id}
-                    className="hover:shadow-lg transition-shadow cursor-pointer"
-                    onClick={() => setSelectedPlayerId(player.id)}
-                  >
-                    <CardHeader>
-                      <CardTitle className="text-base flex items-center gap-2">
-                        <User className="h-4 w-4" />
-                        {player.name}
-                      </CardTitle>
-                      {player.teamName && (
-                        <CardDescription className="text-xs">
-                          {player.teamName}
-                        </CardDescription>
-                      )}
-                    </CardHeader>
-                    <CardContent>
-                      {player.role && (
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs px-2 py-1 rounded-full bg-primary/10 text-primary">
-                            {player.role}
-                          </span>
+              {(() => {
+                // Extract player array from API response
+                const playerList = (players as any)?.player || [];
+
+                if (playerList.length === 0) {
+                  return (
+                    <Card>
+                      <CardContent className="flex items-center justify-center py-8">
+                        <div className="flex flex-col items-center gap-2 text-center text-muted-foreground">
+                          <User className="h-8 w-8" />
+                          <p className="text-sm">No players found for "{debouncedQuery}"</p>
+                          <p className="text-xs">Try searching with a different name</p>
                         </div>
-                      )}
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
+                      </CardContent>
+                    </Card>
+                  );
+                }
+
+                return (
+                  <>
+                    <div className="text-sm text-muted-foreground">
+                      Found {playerList.length} player{playerList.length !== 1 ? 's' : ''}
+                    </div>
+                    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                      {playerList.map((player: any) => (
+                        <Card
+                          key={player.id}
+                          className="hover:shadow-lg transition-shadow cursor-pointer"
+                          onClick={() => setSelectedPlayerId(player.id)}
+                        >
+                          <CardHeader>
+                            <CardTitle className="text-base flex items-center gap-2">
+                              <User className="h-4 w-4" />
+                              {player.name}
+                            </CardTitle>
+                            {player.teamName && (
+                              <CardDescription className="text-xs">
+                                {player.teamName}
+                              </CardDescription>
+                            )}
+                          </CardHeader>
+                          <CardContent>
+                            {player.dob && (
+                              <p className="text-xs text-muted-foreground">
+                                Born: {new Date(player.dob).toLocaleDateString()}
+                              </p>
+                            )}
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  </>
+                );
+              })()}
             </>
           )}
         </div>
@@ -147,9 +156,9 @@ export function PlayerSearch() {
         </Card>
       )}
 
-      {/* Player Stats Dialog */}
+      {/* Player Profile Dialog */}
       {selectedPlayerId && (
-        <PlayerStatsDialog
+        <PlayerProfileDialog
           playerId={selectedPlayerId}
           open={Boolean(selectedPlayerId)}
           onClose={() => setSelectedPlayerId(null)}
