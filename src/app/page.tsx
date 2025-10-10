@@ -1,4 +1,5 @@
 import { LiveMatches } from '@/components/matches/live-matches';
+import { PlayerSearch } from '@/components/players/player-search';
 
 export default function Home() {
   return (
@@ -18,8 +19,15 @@ export default function Home() {
       </header>
 
       {/* Main Content */}
-      <main className="container mx-auto px-4 py-8">
+      <main className="container mx-auto px-4 py-8 space-y-12">
+        {/* Live Matches Section */}
         <LiveMatches />
+
+        {/* Divider */}
+        <div className="border-t" />
+
+        {/* Player Search Section */}
+        <PlayerSearch />
       </main>
 
       {/* Footer */}
