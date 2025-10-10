@@ -101,35 +101,44 @@ export function LiveMatches() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {matches.map((match, index) => (
-          <Card key={match.id || `match-${index}`} className="hover:shadow-lg transition-shadow">
-            <CardHeader className="pb-3">
-              <div className="flex items-start justify-between">
-                <CardTitle className="text-base line-clamp-2">{match.name || 'Match'}</CardTitle>
-                {match.matchType && (
-                  <Badge variant="outline" className="ml-2 shrink-0">
-                    {match.matchType.toUpperCase()}
-                  </Badge>
-                )}
-              </div>
-              {match.venue && (
-                <CardDescription className="text-xs line-clamp-1">
-                  {match.venue}
-                </CardDescription>
-              )}
-            </CardHeader>
+        {matches.map((match: any, index) => {
+          const { matchInfo, matchScore } = match;
+          const team1Score = matchScore?.team1Score?.inngs1;
+          const team2Score = matchScore?.team2Score?.inngs1;
 
-            <CardContent className="space-y-3">
-              {match.teams && match.teams.length >= 2 && (
+          return (
+            <Card key={matchInfo?.matchId || `match-${index}`} className="hover:shadow-lg transition-shadow">
+              <CardHeader className="pb-3">
+                <div className="flex items-start justify-between">
+                  <CardTitle className="text-base line-clamp-2">
+                    {matchInfo?.seriesName || 'Match'}
+                  </CardTitle>
+                  {matchInfo?.matchFormat && (
+                    <Badge variant="outline" className="ml-2 shrink-0">
+                      {matchInfo.matchFormat}
+                    </Badge>
+                  )}
+                </div>
+                <CardDescription className="text-xs">
+                  {matchInfo?.matchDesc || ''}
+                </CardDescription>
+                {matchInfo?.venueInfo && (
+                  <CardDescription className="text-xs line-clamp-1">
+                    📍 {matchInfo.venueInfo.ground}, {matchInfo.venueInfo.city}
+                  </CardDescription>
+                )}
+              </CardHeader>
+
+              <CardContent className="space-y-3">
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="font-medium">{match.teams[0]?.shortName || 'TBD'}</span>
-                    {match.score?.[0]?.innings?.[0] && (
+                    <span className="font-medium">{matchInfo?.team1?.teamSName || 'TBD'}</span>
+                    {team1Score && (
                       <span className="text-sm font-semibold">
-                        {match.score[0].innings[0].runs}/{match.score[0].innings[0].wickets}
-                        {match.score[0].innings[0].overs && (
+                        {team1Score.runs}/{team1Score.wickets}
+                        {team1Score.overs && (
                           <span className="text-muted-foreground ml-1">
-                            ({match.score[0].innings[0].overs})
+                            ({team1Score.overs})
                           </span>
                         )}
                       </span>
@@ -137,29 +146,31 @@ export function LiveMatches() {
                   </div>
 
                   <div className="flex items-center justify-between">
-                    <span className="font-medium">{match.teams[1]?.shortName || 'TBD'}</span>
-                    {match.score?.[1]?.innings?.[0] && (
+                    <span className="font-medium">{matchInfo?.team2?.teamSName || 'TBD'}</span>
+                    {team2Score && (
                       <span className="text-sm font-semibold">
-                        {match.score[1].innings[0].runs}/{match.score[1].innings[0].wickets}
-                        {match.score[1].innings[0].overs && (
+                        {team2Score.runs}/{team2Score.wickets}
+                        {team2Score.overs && (
                           <span className="text-muted-foreground ml-1">
-                            ({match.score[1].innings[0].overs})
+                            ({team2Score.overs})
                           </span>
                         )}
                       </span>
                     )}
                   </div>
                 </div>
-              )}
 
-              <div className="pt-2 border-t">
-                <p className="text-xs text-muted-foreground">
-                  Status: {match.status || 'Scheduled'}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
+                {matchInfo?.status && (
+                  <div className="pt-2 border-t">
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      {matchInfo.status}
+                    </p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          );
+        })}
       </div>
     </div>
   );
